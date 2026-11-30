@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meus treinos - Teles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: direto, de academia — leitura rápida entre séries, com a mão suada
+   IDEA: a ficha de treino presa na prancheta, virada em cartões grandes
+   PICTURE: a própria lista de exercícios, números grandes e chips de séries × reps
+   COLOUR and TYPE: grafite de piso emborrachado + branco giz + vermelho-anilha; Barlow Condensed + Barlow
+   LAYOUT: abas A–D fixas no topo, cartões em uma coluna, toque marca como feito */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f4f3ef,#141517);--card:light-dark(#ffffff,#1f2124);--ink:light-dark(#15171a,#f1f0ec);
+  --mute:light-dark(#5d6168,#a3a7ad);--line:light-dark(#e2e0da,#2e3135);--acc:#e2412b;--accInk:#fff;
+  --top:light-dark(#15171a,#0b0c0d);--topInk:#f4f3ef;--done:light-dark(#eeede8,#191a1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+header{background:var(--top);color:var(--topInk);position:sticky;top:0;z-index:5;padding:12px max(4vw,14px) 12px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:720px;margin:0 auto}
+.tab{font:800 28px/1 "Barlow Condensed",sans-serif;height:52px;border-radius:12px;border:2px solid #3a3d42;background:transparent;color:var(--topInk);cursor:pointer}
+.tab[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.tab:focus-visible,.ex:focus-visible,.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:720px;margin:0 auto;padding:20px max(4vw,14px) 48px}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:6px}
+h1{font:800 clamp(32px,9vw,46px)/1.02 "Barlow Condensed",sans-serif;margin:0;text-wrap:balance}
+.meta{color:var(--mute);font-size:14px;margin:4px 0 16px}
+.prog{flex:none;text-align:right;font:700 15px/1.2 "Barlow Condensed",sans-serif;color:var(--mute)}
+.prog b{display:block;font-size:30px;color:var(--ink)}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-bottom:18px}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+h2{font:700 15px/1 Barlow,sans-serif;color:var(--mute);margin:22px 0 10px}
+.list{display:grid;gap:10px}
+.ex{display:grid;grid-template-columns:44px minmax(0,1fr) 30px;gap:12px;align-items:center;width:100%;text-align:left;
+  background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;font:inherit}
+.n{font:800 30px/1 "Barlow Condensed",sans-serif;color:var(--acc);text-align:center}
+.name{font:700 21px/1.15 "Barlow Condensed",sans-serif;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:14px;font-weight:600;white-space:nowrap;padding:3px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.chip.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chk{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center}
+.ex.done{background:var(--done)}
+.ex.done .name{text-decoration:line-through;color:var(--mute)}
+.ex.done .chk{background:var(--acc);border-color:var(--acc)}
+.ex.done .chk::after{content:"";width:9px;height:15px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.foot{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.btn{min-height:46px;padding:0 18px;border-radius:12px;font:600 16px Barlow,sans-serif;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
+.btn.pri{background:var(--acc);color:var(--accInk);border:0}
+.btn.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.note{color:var(--mute);font-size:13px;margin-top:14px}
+main{padding-bottom:130px}
+.timer{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--top);color:var(--topInk);
+  padding:12px max(4vw,14px) max(12px,env(safe-area-inset-bottom))}
+.timer .in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:12px;position:relative}
+.tfill{position:absolute;left:0;top:-12px;height:4px;width:0;background:var(--acc)}
+.tclock{font:800 44px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;min-width:3.1ch}
+.tlabel{font-size:14px;color:#a3a7ad;line-height:1.2;flex:1}
+.tlabel b{display:block;color:var(--topInk);font-size:16px}
+.timer .btn{flex:none}
+.timer .sec{color:var(--topInk);border-color:#3a3d42}
+.timer.run .tclock{color:var(--acc)}
+.timer.end{background:var(--acc)}
+.timer.end .tclock,.timer.end .tlabel,.timer.end .tlabel b{color:#fff}
+.plank{margin-top:-2px;width:100%;justify-content:center;border:2px dashed var(--acc);background:transparent;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header><nav class="tabs" role="tablist" aria-label="Treinos" id="tabs"></nav></header>
+<main>
+  <div class="head">
+    <div><h1 id="title"></h1></div>
+    <div class="prog" id="prog"></div>
+  </div>
+  <p class="meta">Hipertrofia · Fase 3 · 23/11/2026 a 22/01/2027</p>
+  <div class="bar"><i id="bar"></i></div>
+  <div id="body"></div>
+  <div class="foot">
+    <a class="btn pri" id="sheet" href="https://claude.ai/artifact/UXyPdFefiKPx1TAavzuLz7">Registrar carga na planilha</a>
+    <button class="btn sec" id="reset" type="button">Zerar marcações</button>
+  </div>
+  <p class="note">Toque num exercício para marcar como feito. As marcações ficam só neste aparelho e zeram sozinhas no dia seguinte.</p>
+</main>
+<div class="timer" id="timer" aria-live="polite">
+  <div class="in">
+    <i class="tfill" id="tfill"></i>
+    <span class="tclock" id="tclock">0:45</span>
+    <span class="tlabel" id="tlabel"><b>Descanso</b>entre séries</span>
+    <button class="btn sec" id="tstop" type="button" hidden>Parar</button>
+    <button class="btn pri" id="tgo" type="button">Iniciar 45 s</button>
+  </div>
+</div>
+<script>
+{
+const P='Preparação',M='Principal',C='Condicionamento';
+const T={
+ a:{t:'Costas, ombros e bíceps',sheet:'#sheet-sht_dsbe5rxd54.0',x:[
+  [P,'Mobilidade de ombro com elástico','2–3','8–12','45 s','Elástico'],
+  [P,'Manguito com elástico','2–3','8–12','45 s','Elástico'],
+  [M,'Pulley frente neutra fechada','2–3','8–12','45 s','Máquina'],
+  [M,'Pulldown no cross','2–3','8–12','45 s','Corda'],
+  [M,'Remada curvada (base assimétrica) neutra unilateral','2–3','8–12','45 s','Máquina'],
+  [M,'Face pull bilateral','2–3','8–12','45 s','Cross over'],
+  [M,'Elevação lateral unilateral','2–3','8–12','45 s','Halter'],
+  [M,'Rosca direta cross over bilateral','2–3','8–12','45 s','Barra reta'],
+  [M,'Rosca martelo alternada','2–3','8–12','45 s','Halter'],
+  [M,'Prancha abdominal','2–3','60 s','45 s','Fitball',60],
+  [C,'Caminhada na esteira','','15–20 min','','Esteira']]},
+ b:{t:'Posterior, glúteos e core',sheet:'#sheet-sht_w3tyhgjna8.0',x:[
+  [P,'Mobilidade flexores de quadril com step','2–3','8–12','45 s','Colchonete'],
+  [P,'Mobilidade de quadril borboleta','2–3','8–12','45 s','Colchonete'],
+  [M,'Agachamento sumô','3–4','8–12','45 s','Máquina'],
+  [M,'Banco flexor','2–3','8–12','45 s','Máquina'],
+  [M,'Flexão de joelhos no slide','2–3','10–15','45 s','Slide'],
+  [M,'Banco abdutor','2–3','8–12','45 s','Máquina'],
+  [M,'Abdutor máquina articulado Strength','2–3','8–12','45 s','Máquina'],
+  [M,'Elevação de quadril na máquina','2–3','8–12','45 s','Máquina'],
+  [M,'Elevação pélvica + flexão de joelhos na bola','2–3','12–15','45 s','Fitball'],
+  [M,'Anti-rotação de tronco com resistência','2–3','15–20','45 s','Cross over'],
+  [C,'Caminhada na esteira','','15–20 min','','Esteira']]},
+ c:{t:'Peito, ombros e tríceps',sheet:'#sheet-sht_a2jqgwy48t.0',x:[
+  [P,'Rotação torácica 5 apoios solo','2–3','6–10','45 s','Colchonete'],
+  [P,'Manguito com elástico','2–3','6–10','45 s','Elástico'],
+  [M,'Supino reto bilateral','3–4','8–12','45 s','Halter'],
+  [M,'Supino declinado articulado Strength','2–3','8–12','45 s','Máquina'],
+  [M,'Flexão de braços','2–3','8–12','45 s','Colchonete'],
+  [M,'Crucifixo articulado Strength','2–3','8–12','45 s','Máquina'],
+  [M,'Desenvolvimento pronado','2–3','8–12','45 s','Máquina'],
+  [M,'Elevação frontal unilateral','2–3','8–12','45 s','Halter'],
+  [M,'Tríceps francês bilateral','2–3','8–12','45 s','Halter'],
+  [M,'Abdominal remador','2–3','12–15','45 s','Colchonete'],
+  [C,'Caminhada na esteira','','15–20 min','','Esteira']]},
+ d:{t:'Quadríceps, adutores e panturrilha',sheet:'#sheet-sht_sxcq4f94mw.0',x:[
+  [P,'Mobilidade de tornozelo apoiado na parede','2–3','6–10','45 s','Sem ferramenta'],
+  [P,'Mobilidade lateral de quadril','2–3','6–10','45 s','Colchonete'],
+  [M,'Agachamento máquina','3–4','8–12','45 s','Máquina'],
+  [M,'Afundo avanço alternado','2–3','8–12','45 s','Halter'],
+  [M,'Leg press 45°','2–3','8–12','45 s','Máquina'],
+  [M,'Banco extensor unilateral articulado Strength','2–3','8–12','45 s','Máquina'],
+  [M,'Banco adutor','2–3','8–12','45 s','Máquina'],
+  [M,'Panturrilha unilateral na máquina ou leg press','2–3','8–12','45 s','Máquina'],
+  [M,'Abdominal oblíquo pedalando','2–3','12–15','45 s','Colchonete'],
+  [C,'Caminhada na esteira','','15–20 min','','Esteira']]}
+};
+const keys=['a','b','c','d'];
+const today=new Date().toLocaleDateString('sv');
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let cur=null;
+const doneKey=k=>'treino-feito-'+k;
+const getDone=k=>{const s=store.get(doneKey(k),null);return s&&s.d===today?s.i:[]};
+const setDone=(k,i)=>store.set(doneKey(k),{d:today,i});
+const fromHash=()=>{const m=location.hash.match(/^#treino-([abcd])$/);return m?m[1]:null};
+
+document.getElementById('tabs').innerHTML=keys.map(k=>
+ `<button class="tab" role="tab" id="tab-${k}" data-k="${k}" aria-selected="false">${k.toUpperCase()}</button>`).join('');
+
+function render(k){
+  cur=k;store.set('treino-ultimo',k);
+  keys.forEach(x=>document.getElementById('tab-'+x).setAttribute('aria-selected',x===k));
+  const w=T[k],done=getDone(k);
+  document.getElementById('title').textContent='Treino '+k.toUpperCase()+' · '+w.t;
+  document.getElementById('sheet').href='https://claude.ai/artifact/UXyPdFefiKPx1TAavzuLz7'+w.sheet;
+  let html='',sec='',n=0;
+  w.x.forEach((e,i)=>{
+    const [s,name,sets,reps,rest,eq]=e;
+    if(s!==sec){if(sec)html+='</div>';html+=`<h2>${s}</h2><div class="list">`;sec=s}
+    if(s===M)n++;
+    const main=sets?`${sets} × ${reps}`:reps;
+    html+=`<button type="button" class="ex${done.includes(i)?' done':''}" data-i="${i}" aria-pressed="${done.includes(i)}">
+      <span class="n">${s===M?n:'·'}</span>
+      <span><span class="name">${name}</span><span class="chips">
+        <span class="chip main">${main}</span>${rest?`<span class="chip">descanso ${rest}</span>`:''}<span class="chip">${eq}</span>
+      </span></span><span class="chk" aria-hidden="true"></span></button>`;
+    if(e[6])html+=`<button type="button" class="btn plank" data-hold="${e[6]}">Cronometrar ${e[6]} s de ${name.toLowerCase()}</button>`;
+  });
+  html+='</div>';
+  document.getElementById('body').innerHTML=html;
+  progress();
+}
+function progress(){
+  const tot=T[cur].x.length,d=getDone(cur).length;
+  document.getElementById('prog').innerHTML=`<b>${d}/${tot}</b>feitos`;
+  document.getElementById('bar').style.width=(d/tot*100)+'%';
+}
+document.getElementById('tabs').addEventListener('click',ev=>{
+  const b=ev.target.closest('.tab');if(!b)return;
+  history.replaceState(null,'','#treino-'+b.dataset.k);render(b.dataset.k);window.scrollTo(0,0);
+});
+/* Cronômetro: conta pelo relógio, então segue certo mesmo se a tela apagar */
+const tEl=document.getElementById('timer'),tClock=document.getElementById('tclock'),tFill=document.getElementById('tfill'),
+  tLabel=document.getElementById('tlabel'),tGo=document.getElementById('tgo'),tStop=document.getElementById('tstop');
+let tEnd=0,tDur=45,tTick=null,actx=null;
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function beep(times){
+  try{if(!actx)return;let t=actx.currentTime;
+    for(let i=0;i<times;i++){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;
+      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.25);
+      o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.3);t+=.35}}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}
+}
+function setLabel(title,sub){tLabel.innerHTML='';const b=document.createElement('b');b.textContent=title;tLabel.append(b,sub)}
+function tick(){
+  const left=Math.max(0,Math.ceil((tEnd-Date.now())/1000));
+  tClock.textContent=fmt(left);tFill.style.width=((1-left/tDur)*100)+'%';
+  if(left<=3&&left>0&&tick.last!==left)beep(1);tick.last=left;
+  if(left===0){clearInterval(tTick);tTick=null;tEl.classList.remove('run');tEl.classList.add('end');
+    setLabel('Acabou!',tDur===45?'bora pra próxima série':'pode descansar');beep(3);
+    tGo.textContent=tDur===45?'Iniciar 45 s':'De novo '+tDur+' s';tStop.hidden=false;tStop.textContent='Ok'}
+}
+function startTimer(sec,title,sub){
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}
+  tDur=sec;tEnd=Date.now()+sec*1000;tick.last=null;
+  tEl.classList.remove('end');tEl.classList.add('run');setLabel(title,sub);
+  tGo.textContent='Reiniciar';tStop.hidden=false;tStop.textContent='Parar';
+  clearInterval(tTick);tTick=setInterval(tick,200);tick();
+}
+function resetTimer(){clearInterval(tTick);tTick=null;tDur=45;tEl.classList.remove('run','end');
+  tClock.textContent='0:45';tFill.style.width='0';setLabel('Descanso','entre séries');tGo.textContent='Iniciar 45 s';tStop.hidden=true}
+tGo.addEventListener('click',()=>{
+  if(tDur!==45&&!tTick&&tEl.classList.contains('end'))startTimer(tDur,'Prancha','segura firme');
+  else if(tDur!==45&&tTick)startTimer(tDur,'Prancha','segura firme');
+  else startTimer(45,'Descanso','entre séries');
+});
+tStop.addEventListener('click',resetTimer);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tTick)tick()});
+
+document.getElementById('body').addEventListener('click',ev=>{
+  const h=ev.target.closest('.plank');
+  if(h){startTimer(+h.dataset.hold,'Prancha','segura firme');return}
+  const b=ev.target.closest('.ex');if(!b)return;
+  const i=+b.dataset.i;let d=getDone(cur);
+  d=d.includes(i)?d.filter(x=>x!==i):d.concat(i);setDone(cur,d);
+  b.classList.toggle('done');b.setAttribute('aria-pressed',d.includes(i));progress();
+});
+document.getElementById('reset').addEventListener('click',()=>{setDone(cur,[]);render(cur)});
+addEventListener('hashchange',()=>{const k=fromHash();if(k&&k!==cur)render(k)});
+render(fromHash()||store.get('treino-ultimo','a'));
+}
+</script>
+</body>
+</html>
