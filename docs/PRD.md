@@ -1,6 +1,6 @@
 # Meus treinos — web app v1
 
-> Cópia do PRD mantido no Notion (status: Construindo; fatias 1 a 5 concluídas em 01/12/2026; fatia 5.1 em construção; falta conferir o "Pronto quando (v1)" num treino completo na academia). O Notion é a fonte da verdade; atualize esta cópia quando o PRD mudar.
+> Cópia do PRD mantido no Notion (status: Pronto; fatias 1 a 5.1 concluídas e v1 validada na academia em 01/12/2026). O Notion é a fonte da verdade; atualize esta cópia quando o PRD mudar.
 
 ## Problema
 
@@ -101,10 +101,13 @@ Ao abrir uma variação, o app já traz as cargas do último treino daquela vari
 5.1. **Datas no subtítulo da variação.**
    - O que é: troca o subtítulo fixo da fase pela data do treino e pela data do último treino daquela variação, com há quantos dias foi.
    - Pronto quando: abro uma variação já registrada e vejo a data de hoje e a do último treino dela com "há N dias"; abro uma variação nunca registrada e vejo "nenhum ainda".
+   - **Concluída em 01/12/2026.**
 
 ## Pronto quando (v1)
 
 Faço um treino inteiro na academia só pelo app: as cargas vêm preenchidas, eu ajusto, finalizo, nada se perde no caminho e as linhas estão na planilha.
+
+**Validado em 01/12/2026** com um treino B completo na academia: tudo funcionou como esperado. v1 pronta.
 
 ## Decisões técnicas
 
