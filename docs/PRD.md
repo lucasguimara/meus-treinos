@@ -1,6 +1,6 @@
 # Meus treinos — web app v1
 
-> Cópia do PRD mantido no Notion (status: Construindo; fatia 1 concluída; fatia 2 implementada, falta validar no iPhone). O Notion é a fonte da verdade; atualize esta cópia quando o PRD mudar.
+> Cópia do PRD mantido no Notion (status: Construindo; fatia 1 concluída; fatia 2 concluída). O Notion é a fonte da verdade; atualize esta cópia quando o PRD mudar.
 
 ## Problema
 
@@ -102,4 +102,4 @@ Faço um treino inteiro na academia só pelo app: as cargas vêm preenchidas, eu
 
 ## Perguntas em aberto
 
-- **O alerta toca com a tela apagada?** É provável que o iPhone não toque som de web app com a tela bloqueada ou com o app em segundo plano, e também é preciso testar com o botão de silencioso ligado. O resultado da fatia 2 define se isso é aceitável ou se vira um problema para resolver depois.
+- ~~**O alerta toca com a tela apagada?**~~ Respondida na fatia 2 (30/11/2026): com a tela bloqueada, o iPhone não toca o som. Foi considerado aceitável, sem ação. O comportamento com o botão de silencioso ligado não foi registrado.
