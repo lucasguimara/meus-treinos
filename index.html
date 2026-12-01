@@ -39,7 +39,8 @@ header{background:var(--top);color:var(--topInk);position:sticky;top:0;z-index:5
 main{max-width:720px;margin:0 auto;padding:20px max(4vw,14px) 48px}
 .head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:6px}
 h1{font:800 clamp(32px,9vw,46px)/1.02 "Barlow Condensed",sans-serif;margin:0;text-wrap:balance}
-.meta{color:var(--mute);font-size:14px;margin:4px 0 16px}
+.meta{color:var(--mute);font-size:15px;margin:4px 0 16px}
+.meta b{color:var(--ink);font-weight:600}
 .prog{flex:none;text-align:right;font:700 15px/1.2 "Barlow Condensed",sans-serif;color:var(--mute)}
 .prog b{display:block;font-size:30px;color:var(--ink)}
 .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-bottom:18px}
@@ -107,7 +108,7 @@ dialog .btn{min-height:54px;font-size:17px}
     <div><h1 id="title"></h1></div>
     <div class="prog" id="prog"></div>
   </div>
-  <p class="meta">Hipertrofia · Fase 3 · 23/11/2026 a 22/01/2027</p>
+  <p class="meta" id="meta"></p>
   <div class="bar"><i id="bar"></i></div>
   <div class="aviso" id="aviso" hidden></div>
   <div id="body"></div>
@@ -198,6 +199,19 @@ const PLANILHA_URL='https://script.google.com/macros/s/AKfycbwR3yDERO2PBAvkZQOh7
 keys.forEach(k=>store.del('treino-feito-'+k)); // formato antigo (marcações por dia), não é mais usado
 const hoje=()=>new Date().toLocaleDateString('sv');
 const dataBR=d=>d.split('-').reverse().slice(0,2).join('/');
+const dataBRano=d=>d.split('-').reverse().join('/');
+/* Dias inteiros entre duas datas AAAA-MM-DD (meio-dia, para o horário de verão não atrapalhar) */
+const diasEntre=(de,ate)=>Math.round((new Date(ate+'T12:00')-new Date(de+'T12:00'))/864e5);
+/* Subtítulo da variação: data do treino (hoje, ou a do treino em andamento) e o último treino registrado.
+   O último treino é a data mais recente entre as últimas cargas da variação (treino-ultimas). */
+function subtitulo(k){
+  const a=atualDe(k),h=hoje(),dt=a?a.d:h,K=k.toUpperCase();
+  const ini=dt===h?`Hoje <b>${dataBRano(h)}</b>`:`Treino de <b>${dataBRano(dt)}</b>`;
+  const ds=Object.values(store.get(ULT,{})[k]||{}).map(u=>u.d).filter(Boolean).sort();
+  if(!ds.length)return `${ini} · Último ${K}: nenhum ainda`;
+  const u=ds[ds.length-1],n=diasEntre(u,h);
+  return `${ini} · Último ${K} <b>${dataBRano(u)}</b> · ${n<=0?'hoje':n===1?'ontem':'há '+n+' dias'}`;
+}
 const getAt=()=>store.get(AT,null);
 const setAt=a=>a?store.set(AT,a):store.del(AT);
 const atualDe=k=>{const a=getAt();return a&&a.k===k?a:null};
@@ -243,6 +257,7 @@ function render(k){
 /* Tudo em volta da lista: progresso, bolinha na aba, aviso, botões Finalizar/Descartar e pendentes */
 function chrome(){
   const a=getAt(),mine=a&&a.k===cur,tot=T[cur].x.length,d=mine?a.feito.length:0;
+  $('meta').innerHTML=subtitulo(cur);
   $('prog').innerHTML=`<b>${d}/${tot}</b>feitos`;
   $('bar').style.width=(d/tot*100)+'%';
   keys.forEach(x=>$('tab-'+x).classList.toggle('on',!!a&&a.k===x));
@@ -322,7 +337,7 @@ async function buscar(forca){
     const r=await (await fetch(PLANILHA_URL,{signal:ctl.signal})).json();
     if(!r||!r.ok||!r.ultimas)return;
     const u=r.ultimas;store.get(PEND,[]).forEach(t=>juntaUltimas(u,t));
-    store.set(ULT,u);ultBusca=Date.now();
+    store.set(ULT,u);ultBusca=Date.now();chrome();
     // atualiza os campos na tela que não foram mexidos neste treino (e não estão sendo editados)
     const a=atualDe(cur);
     $('body').querySelectorAll('.load input').forEach(inp=>{
@@ -393,7 +408,7 @@ tGo.addEventListener('click',()=>{
   else startTimer(45,'Descanso','entre séries');
 });
 tStop.addEventListener('click',resetTimer);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(tTick)tick();checaDia();enviar();buscar()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(tTick)tick();chrome();checaDia();enviar();buscar()});
 addEventListener('online',enviar);
 setInterval(enviar,30000);
 

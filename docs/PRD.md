@@ -1,6 +1,6 @@
 # Meus treinos — web app v1
 
-> Cópia do PRD mantido no Notion (status: Construindo; fatias 1 a 5 concluídas em 01/12/2026; falta conferir o "Pronto quando (v1)" num treino completo na academia). O Notion é a fonte da verdade; atualize esta cópia quando o PRD mudar.
+> Cópia do PRD mantido no Notion (status: Construindo; fatias 1 a 5 concluídas em 01/12/2026; fatia 5.1 em construção; falta conferir o "Pronto quando (v1)" num treino completo na academia). O Notion é a fonte da verdade; atualize esta cópia quando o PRD mudar.
 
 ## Problema
 
@@ -29,6 +29,10 @@ Ao abrir uma variação, o app já traz as cargas do último treino daquela vari
 - Treinos A, B, C e D com os mesmos exercícios, etapas (Preparação, Principal, Condicionamento), séries, repetições, descanso e equipamento do artefato atual. Por enquanto a ficha fica escrita no código.
 - Abas A–D, marcar e desmarcar exercício com um toque, barra de progresso e botão de cronometrar a prancha. Tudo como hoje.
 - O link "Registrar carga na planilha" é removido.
+- No lugar do subtítulo fixo "Hipertrofia · Fase 3 · 23/11/2026 a 22/01/2027", cada variação mostra a data do treino e a do último treino daquela variação, com há quantos dias foi. Exemplo: "Hoje 01/12/2026 · Último B 24/11/2026 · há 7 dias".
+  - Data do treino: a de hoje. Se houver um treino daquela variação em andamento começado em outro dia, mostra a data dele, que é a que vai para a planilha.
+  - Último treino: a data mais recente entre as últimas cargas daquela variação, as mesmas que preenchem os campos. Funciona sem sinal. Um treino finalizado sem nenhuma carga não grava linha, então não conta.
+  - Variação nunca registrada: "Último B: nenhum ainda".
 
 ### Campo de carga
 
@@ -93,6 +97,10 @@ Ao abrir uma variação, o app já traz as cargas do último treino daquela vari
    - O que é: ao abrir uma variação, os campos vêm preenchidos pela planilha. O app guarda a última resposta no aparelho para funcionar sem sinal.
    - Pronto quando: finalizo um B com Banco Adutor 50 kg, abro o D e o Banco Adutor mostra a última carga do D, não 50.
    - **Concluída em 01/12/2026.** Validada no iPhone com as cargas de A e C já na planilha.
+
+5.1. **Datas no subtítulo da variação.**
+   - O que é: troca o subtítulo fixo da fase pela data do treino e pela data do último treino daquela variação, com há quantos dias foi.
+   - Pronto quando: abro uma variação já registrada e vejo a data de hoje e a do último treino dela com "há N dias"; abro uma variação nunca registrada e vejo "nenhum ainda".
 
 ## Pronto quando (v1)
 
