@@ -1,7 +1,7 @@
 /* Service worker: guarda uma cópia do app no aparelho para ele abrir sem internet.
    Ao publicar uma mudança em qualquer arquivo listado em ARQUIVOS, aumente VERSAO
    (v1 → v2…) para os aparelhos trocarem a cópia antiga. */
-const VERSAO = 'v3';
+const VERSAO = 'v4';
 const CACHE = 'meus-treinos-' + VERSAO;
 const ARQUIVOS = [
   './',

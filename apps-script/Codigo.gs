@@ -1,0 +1,78 @@
+/* Recebe os treinos finalizados no app "Meus treinos" e grava uma linha por exercício na aba Cargas.
+
+   Onde fica: na planilha "Meus Treinos - Database", em Extensões → Apps Script (o script fica preso
+   a essa planilha). Implantação: Implantar → Nova implantação → tipo "App da Web", executar como
+   "Eu" e acesso "Qualquer pessoa". O endereço gerado (termina em /exec) vai em PLANILHA_URL no index.html.
+
+   Ao mudar este código, publique em Implantar → Gerenciar implantações → editar (lápis) →
+   Versão: "Nova versão". Assim o endereço continua o mesmo.
+
+   O app envia (POST, corpo em JSON):
+     {id: "2026-12-01-b-xxxx", d: "2026-12-01", k: "b", linhas: [{cod: "b-banco-abdutor", ex: "Banco abdutor", kg: 50}]}
+   e recebe {ok: true, linhas: N} ou {ok: false, erro: "..."}.
+   Se o mesmo id chegar de novo (reenvio depois de falha de rede), nada é gravado e a resposta é ok. */
+
+const ABA = 'Cargas';
+const CABECALHO = ['Data', 'Variação', 'Código', 'Exercício', 'Carga (kg)', 'ID do envio', 'Recebido em'];
+const COL_ID = 6;
+
+function doPost(e) {
+  const trava = LockService.getScriptLock(); // evita dois envios gravando ao mesmo tempo
+  trava.waitLock(20000);
+  try {
+    let t;
+    try { t = JSON.parse(e.postData.contents); } catch (err) { return resposta({ ok: false, erro: 'json' }); }
+    if (!t || !/^[\w-]{1,80}$/.test(t.id) || !/^\d{4}-\d{2}-\d{2}$/.test(t.d) || !/^[abcd]$/.test(t.k) || !Array.isArray(t.linhas)) {
+      return resposta({ ok: false, erro: 'formato' });
+    }
+    const aba = pegaAba();
+    const ultima = aba.getLastRow();
+    if (ultima > 1) {
+      const ids = aba.getRange(2, COL_ID, ultima - 1, 1).getValues().map(l => String(l[0]));
+      if (ids.indexOf(t.id) !== -1) return resposta({ ok: true, linhas: 0, repetido: true });
+    }
+    const [a, m, d] = t.d.split('-').map(Number);
+    const data = new Date(a, m - 1, d, 12); // meio-dia: evita virar o dia por diferença de fuso
+    const agora = new Date();
+    const linhas = t.linhas
+      .filter(l => l && Number.isFinite(Number(l.kg)) && Number(l.kg) >= 0 && Number(l.kg) < 1000)
+      .map(l => [data, t.k.toUpperCase(), texto(l.cod), texto(l.ex), Number(l.kg), t.id, agora]);
+    if (linhas.length) aba.getRange(ultima + 1, 1, linhas.length, CABECALHO.length).setValues(linhas);
+    return resposta({ ok: true, linhas: linhas.length });
+  } finally {
+    trava.releaseLock();
+  }
+}
+
+// Cria a aba Cargas com cabeçalho e formatos na primeira vez.
+function pegaAba() {
+  const pl = SpreadsheetApp.getActiveSpreadsheet();
+  let aba = pl.getSheetByName(ABA);
+  if (!aba) {
+    aba = pl.insertSheet(ABA);
+    aba.getRange(1, 1, 1, CABECALHO.length).setValues([CABECALHO]).setFontWeight('bold');
+    aba.setFrozenRows(1);
+    aba.getRange('A2:A').setNumberFormat('dd/mm/yyyy');
+    aba.getRange('E2:E').setNumberFormat('0.##');
+    aba.getRange('G2:G').setNumberFormat('dd/mm/yyyy hh:mm');
+  }
+  return aba;
+}
+
+// Texto curto e sem virar fórmula (o endereço do script é público).
+function texto(v) {
+  const s = String(v == null ? '' : v).slice(0, 120);
+  return /^[=+\-@]/.test(s) ? "'" + s : s;
+}
+
+function resposta(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// Para testar pelo editor do Apps Script (botão Executar com esta função): grava uma linha de teste.
+function testeManual() {
+  const r = doPost({ postData: { contents: JSON.stringify({
+    id: 'teste-' + Date.now(), d: '2026-12-01', k: 'b', linhas: [{ cod: 'b-teste', ex: 'Teste (pode apagar)', kg: 12.5 }]
+  }) } });
+  Logger.log(r.getContent());
+}

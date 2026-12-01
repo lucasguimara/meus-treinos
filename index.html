@@ -188,8 +188,11 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v)
   del(k){try{localStorage.removeItem(k)}catch(e){}}};
 /* Treino em andamento (um só por vez), salvo a cada toque:
    treino-atual = {k: variação, d: data do primeiro toque (AAAA-MM-DD), feito: [índices], cargas: {código: "12,5"}}
-   treino-pendentes = treinos finalizados à espera de envio para a planilha (o envio chega na fatia 4). */
+   treino-pendentes = treinos finalizados à espera de envio para a planilha: [{id, d, k, linhas: [{cod, ex, kg}]}]. */
 const AT='treino-atual',PEND='treino-pendentes';
+/* Endereço do Apps Script da planilha (implantado como App da Web; ver apps-script/Codigo.gs).
+   Vazio = os treinos ficam na fila do aparelho até ele ser preenchido. */
+const PLANILHA_URL='https://script.google.com/macros/s/AKfycbwR3yDERO2PBAvkZQOh7Wcf0cbHr7neYAH9Y78y2G4eHp2cS35-nBht4GCVQXnSXbcu/exec';
 keys.forEach(k=>store.del('treino-feito-'+k)); // formato antigo (marcações por dia), não é mais usado
 const hoje=()=>new Date().toLocaleDateString('sv');
 const dataBR=d=>d.split('-').reverse().slice(0,2).join('/');
@@ -240,7 +243,8 @@ function chrome(){
     av.innerHTML=`<span>O treino ${A} está em andamento${a.d===hoje()?'':' desde '+dataBR(a.d)}.</span><button type="button" class="btn sec" data-ir="${a.k}">Ir para o treino ${A}</button>`}
   $('foot').innerHTML=mine?`<button type="button" class="btn pri" id="fim">Finalizar treino</button><button type="button" class="btn sec" id="desc">Descartar treino</button>`:'';
   const p=store.get(PEND,[]).length,pe=$('pend');pe.hidden=!p;
-  pe.textContent=p===1?'1 treino finalizado guardado neste aparelho, aguardando envio para a planilha.':p+' treinos finalizados guardados neste aparelho, aguardando envio para a planilha.';
+  pe.textContent=(p===1?'1 treino aguardando envio para a planilha':p+' treinos aguardando envio para a planilha')+
+    (enviando?'. Enviando…':erroEnvio?'. A planilha recusou o envio; tento de novo depois.':'. Envio automático quando houver internet.');
 }
 function go(k){history.replaceState(null,'','#treino-'+k);render(k);window.scrollTo(0,0)}
 $('tabs').addEventListener('click',ev=>{const b=ev.target.closest('.tab');if(b)go(b.dataset.k)});
@@ -260,15 +264,43 @@ function ask(title,text,btns){
 let toastT=null;
 function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,4000)}
 
-/* Finalizar: por enquanto guarda as cargas preenchidas na fila de pendentes; a fatia 4 envia a fila para a planilha */
+/* Finalizar: põe as cargas preenchidas na fila (treino-pendentes) e tenta enviar na hora.
+   Sem carga nenhuma, só encerra o treino. O id evita linhas duplicadas se um envio for repetido. */
 function finalizar(){
   const a=getAt();if(!a)return;
   const linhas=T[a.k].x.filter(e=>e[6]&&a.cargas[e[6]]&&!isNaN(kg(a.cargas[e[6]])))
     .map(e=>({cod:e[6],ex:e[1],kg:kg(a.cargas[e[6]])}));
-  if(linhas.length){const p=store.get(PEND,[]);p.push({d:a.d,k:a.k,linhas});store.set(PEND,p)}
+  const A=a.k.toUpperCase(),n=linhas.length,id=novoId(a);
+  if(n){const p=store.get(PEND,[]);p.push({id,d:a.d,k:a.k,linhas});store.set(PEND,p)}
   setAt(null);render(cur);
-  const A=a.k.toUpperCase(),n=linhas.length;
-  toast(n?`Treino ${A} finalizado. ${n} ${n===1?'carga guardada':'cargas guardadas'}.`:`Treino ${A} finalizado.`);
+  if(!n){toast(`Treino ${A} finalizado.`);return}
+  toast(`Treino ${A} finalizado. Enviando para a planilha…`);
+  enviar().then(()=>{
+    const ok=!store.get(PEND,[]).some(t=>t.id===id),c=n===1?'1 carga':n+' cargas';
+    toast(ok?`Treino ${A} salvo na planilha: ${c}.`:`Treino ${A} guardado no aparelho (${c}). Vai para a planilha quando houver internet.`);
+  });
+}
+const novoId=t=>t.d+'-'+t.k+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+/* Envio da fila: um treino por vez, na ordem; para no primeiro que falhar e tenta de novo
+   quando a internet voltar, quando o app volta para a tela e a cada 30 s. */
+let enviando=false,erroEnvio=false;
+async function enviar(){
+  if(enviando||!PLANILHA_URL||!store.get(PEND,[]).length)return;
+  enviando=true;chrome();
+  try{
+    for(;;){
+      const fila=store.get(PEND,[]),t=fila[0];if(!t)break;
+      if(!t.id){t.id=novoId(t);store.set(PEND,fila)} // treinos da fila criados antes da fatia 4
+      const ctl=new AbortController(),lim=setTimeout(()=>ctl.abort(),15000);
+      let r;
+      try{
+        // corpo como texto simples: evita a checagem prévia (CORS) que o Apps Script não responde
+        r=await (await fetch(PLANILHA_URL,{method:'POST',body:JSON.stringify(t),signal:ctl.signal})).json();
+      }catch(e){break}finally{clearTimeout(lim)}
+      erroEnvio=!r||!r.ok;if(erroEnvio)break;
+      store.set(PEND,store.get(PEND,[]).filter(x=>x.id!==t.id));
+    }
+  }finally{enviando=false;chrome()}
 }
 async function descartar(){
   const a=getAt();if(!a)return true;
@@ -334,7 +366,9 @@ tGo.addEventListener('click',()=>{
   else startTimer(45,'Descanso','entre séries');
 });
 tStop.addEventListener('click',resetTimer);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(tTick)tick();checaDia()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(tTick)tick();checaDia();enviar()});
+addEventListener('online',enviar);
+setInterval(enviar,30000);
 
 /* Toque num exercício: marca/desmarca e salva na hora */
 $('body').addEventListener('click',async ev=>{
@@ -372,6 +406,7 @@ $('foot').addEventListener('click',ev=>{
 addEventListener('hashchange',()=>{const k=fromHash();if(k&&k!==cur)render(k)});
 render(fromHash()||store.get('treino-ultimo','a'));
 checaDia();
+enviar();
 /* PWA: instala o service worker (sw.js), que guarda o app para abrir sem internet */
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
