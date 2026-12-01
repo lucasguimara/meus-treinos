@@ -14,7 +14,7 @@
    Se o mesmo id chegar de novo (reenvio depois de falha de rede), nada é gravado e a resposta é ok.
 
    O app lê (GET) e recebe a última carga por variação + código, pela data do treino:
-     {ok: true, ultimas: {b: {"b-banco-abdutor": {kg: 50, d: "2026-12-01"}}, d: {...}}}
+     {ok: true, ultimas: {b: {"b-banco-abdutor": {kg: 50, d: "2026-12-01"}}, d: {...}}, lidas: N, ignoradas: M}
    Corrigir uma carga direto na planilha muda o que o app mostra. */
 
 const ABA = 'Cargas';
@@ -24,18 +24,20 @@ const COL_ID = 6;
 function doGet() {
   const aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ABA);
   const ultimas = {}, quando = {};
+  let lidas = 0, ignoradas = 0; // vão na resposta para facilitar diagnóstico
   if (aba && aba.getLastRow() > 1) {
     const fuso = Session.getScriptTimeZone();
-    aba.getRange(2, 1, aba.getLastRow() - 1, 5).getValues().forEach(([data, variacao, cod, , kg]) => {
-      const k = String(variacao).trim().toLowerCase(), c = String(cod).trim();
-      if (!/^[abcd]$/.test(k) || !c || kg === '' || !Number.isFinite(Number(kg)) || !(data instanceof Date)) return;
+    aba.getRange(2, 1, aba.getLastRow() - 1, 5).getValues().forEach(([valorData, variacao, cod, , kg]) => {
+      const k = String(variacao).trim().toLowerCase(), c = String(cod).trim(), data = paraData(valorData);
+      lidas++;
+      if (!/^[abcd]$/.test(k) || !c || kg === '' || !Number.isFinite(Number(kg)) || !data) { ignoradas++; return; }
       const t = data.getTime(), chave = k + '|' + c;
       if (quando[chave] > t) return; // na mesma data, vale a linha mais abaixo
       quando[chave] = t;
       (ultimas[k] = ultimas[k] || {})[c] = { kg: Number(kg), d: Utilities.formatDate(data, fuso, 'yyyy-MM-dd') };
     });
   }
-  return resposta({ ok: true, ultimas: ultimas });
+  return resposta({ ok: true, ultimas: ultimas, lidas: lidas, ignoradas: ignoradas });
 }
 
 function doPost(e) {
@@ -64,6 +66,18 @@ function doPost(e) {
   } finally {
     trava.releaseLock();
   }
+}
+
+/* Data de uma célula: as datas da planilha chegam como objeto de data, mas "instanceof Date" pode falhar
+   no Apps Script, então testa se o valor se comporta como data. Também aceita texto 01/12/2026 ou 2026-12-01. */
+function paraData(v) {
+  if (v && typeof v.getTime === 'function' && !isNaN(v.getTime())) return v;
+  const s = String(v).trim();
+  let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (m) return new Date(+m[3], +m[2] - 1, +m[1], 12);
+  m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return new Date(+m[1], +m[2] - 1, +m[3], 12);
+  return null;
 }
 
 // Cria a aba Cargas com cabeçalho e formatos na primeira vez.
