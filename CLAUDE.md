@@ -17,10 +17,10 @@ Nasceu como um artefato do claude.ai e foi trazido para cá sem mudanças no pri
 
 ## Arquitetura do `index.html`
 
-- **Dados dos treinos**: o objeto `T` no `<script>`. Cada chave (`a`–`d`) tem `t` (título), `sheet` (âncora da aba correspondente na planilha de cargas) e `x` (lista de exercícios). Cada exercício é um array posicional: `[seção, nome, séries, reps, descanso, equipamento, segundosDeIsometria?]`. A seção é uma das constantes `P`/`M`/`C` (Preparação, Principal, Condicionamento); só os da seção Principal são numerados. O 7º campo, opcional, cria o botão "Cronometrar N s" (usado na prancha). Mudar a ficha = editar esse objeto.
+- **Dados dos treinos**: o objeto `T` no `<script>`. Cada chave (`a`–`d`) tem `t` (título) e `x` (lista de exercícios). Cada exercício é um array posicional: `[seção, nome, séries, reps, descanso, equipamento, segundosDeIsometria?]`. A seção é uma das constantes `P`/`M`/`C` (Preparação, Principal, Condicionamento); só os da seção Principal são numerados. O 7º campo, opcional, cria o botão "Cronometrar N s" (usado na prancha). Mudar a ficha = editar esse objeto.
 - **Renderização**: `render(k)` monta os cartões por string de HTML e substitui `#body` inteiro; `progress()` atualiza o contador e a barra. Os cliques são tratados por delegação em `#tabs` e `#body`.
 - **Estado (localStorage)**: `treino-feito-<k>` guarda `{d: dataISO, i: [índices feitos]}`. As marcações valem só para o dia atual (comparação com `today`) e somem sozinhas no dia seguinte. `treino-ultimo` lembra a última aba aberta. Todo acesso passa pelo wrapper `store`, com try/catch.
 - **Navegação**: a aba atual fica na URL como `#treino-a`…`#treino-d` (`fromHash` e o listener de `hashchange`).
 - **Cronômetro de descanso**: a barra fixa no rodapé conta pelo relógio (`tEnd - Date.now()`), não por número de ticks, para continuar certo quando a tela apaga. O padrão é 45 s. Ao terminar, toca bipes (Web Audio, com o `AudioContext` criado no clique por causa das regras de autoplay) e vibra.
-- **Registro de cargas**: hoje é feito fora do app. O botão "Registrar carga na planilha" aponta para outro artefato do claude.ai, mais a âncora `sheet` do treino.
+- **Registro de cargas**: ainda não existe no app. O link para a planilha antiga foi removido; o registro chega nas fatias 3–5 do PRD.
 - **Visual**: as cores são variáveis CSS em `:root` com `light-dark()` (tema claro/escuro automático). A cor de destaque é `--acc` (vermelho). O comentário no topo do `<style>` descreve a intenção visual (uso na academia, leitura rápida, alvos de toque grandes).

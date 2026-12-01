@@ -79,7 +79,6 @@ main{padding-bottom:130px}
   <div class="bar"><i id="bar"></i></div>
   <div id="body"></div>
   <div class="foot">
-    <a class="btn pri" id="sheet" href="https://claude.ai/artifact/UXyPdFefiKPx1TAavzuLz7">Registrar carga na planilha</a>
     <button class="btn sec" id="reset" type="button">Zerar marcações</button>
   </div>
   <p class="note">Toque num exercício para marcar como feito. As marcações ficam só neste aparelho e zeram sozinhas no dia seguinte.</p>
@@ -97,7 +96,7 @@ main{padding-bottom:130px}
 {
 const P='Preparação',M='Principal',C='Condicionamento';
 const T={
- a:{t:'Costas, ombros e bíceps',sheet:'#sheet-sht_dsbe5rxd54.0',x:[
+ a:{t:'Costas, ombros e bíceps',x:[
   [P,'Mobilidade de ombro com elástico','2–3','8–12','45 s','Elástico'],
   [P,'Manguito com elástico','2–3','8–12','45 s','Elástico'],
   [M,'Pulley frente neutra fechada','2–3','8–12','45 s','Máquina'],
@@ -109,7 +108,7 @@ const T={
   [M,'Rosca martelo alternada','2–3','8–12','45 s','Halter'],
   [M,'Prancha abdominal','2–3','60 s','45 s','Fitball',60],
   [C,'Caminhada na esteira','','15–20 min','','Esteira']]},
- b:{t:'Posterior, glúteos e core',sheet:'#sheet-sht_w3tyhgjna8.0',x:[
+ b:{t:'Posterior, glúteos e core',x:[
   [P,'Mobilidade flexores de quadril com step','2–3','8–12','45 s','Colchonete'],
   [P,'Mobilidade de quadril borboleta','2–3','8–12','45 s','Colchonete'],
   [M,'Agachamento sumô','3–4','8–12','45 s','Máquina'],
@@ -121,7 +120,7 @@ const T={
   [M,'Elevação pélvica + flexão de joelhos na bola','2–3','12–15','45 s','Fitball'],
   [M,'Anti-rotação de tronco com resistência','2–3','15–20','45 s','Cross over'],
   [C,'Caminhada na esteira','','15–20 min','','Esteira']]},
- c:{t:'Peito, ombros e tríceps',sheet:'#sheet-sht_a2jqgwy48t.0',x:[
+ c:{t:'Peito, ombros e tríceps',x:[
   [P,'Rotação torácica 5 apoios solo','2–3','6–10','45 s','Colchonete'],
   [P,'Manguito com elástico','2–3','6–10','45 s','Elástico'],
   [M,'Supino reto bilateral','3–4','8–12','45 s','Halter'],
@@ -133,7 +132,7 @@ const T={
   [M,'Tríceps francês bilateral','2–3','8–12','45 s','Halter'],
   [M,'Abdominal remador','2–3','12–15','45 s','Colchonete'],
   [C,'Caminhada na esteira','','15–20 min','','Esteira']]},
- d:{t:'Quadríceps, adutores e panturrilha',sheet:'#sheet-sht_sxcq4f94mw.0',x:[
+ d:{t:'Quadríceps, adutores e panturrilha',x:[
   [P,'Mobilidade de tornozelo apoiado na parede','2–3','6–10','45 s','Sem ferramenta'],
   [P,'Mobilidade lateral de quadril','2–3','6–10','45 s','Colchonete'],
   [M,'Agachamento máquina','3–4','8–12','45 s','Máquina'],
@@ -163,7 +162,6 @@ function render(k){
   keys.forEach(x=>document.getElementById('tab-'+x).setAttribute('aria-selected',x===k));
   const w=T[k],done=getDone(k);
   document.getElementById('title').textContent='Treino '+k.toUpperCase()+' · '+w.t;
-  document.getElementById('sheet').href='https://claude.ai/artifact/UXyPdFefiKPx1TAavzuLz7'+w.sheet;
   let html='',sec='',n=0;
   w.x.forEach((e,i)=>{
     const [s,name,sets,reps,rest,eq]=e;
