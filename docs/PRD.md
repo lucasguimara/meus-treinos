@@ -1,6 +1,6 @@
 # Meus treinos — web app v1
 
-> Cópia do PRD mantido no Notion (status: Escrevendo). O Notion é a fonte da verdade; atualize esta cópia quando o PRD mudar.
+> Cópia do PRD mantido no Notion (status: Construindo; fatia 1 concluída). O Notion é a fonte da verdade; atualize esta cópia quando o PRD mudar.
 
 ## Problema
 
@@ -77,6 +77,7 @@ Ao abrir uma variação, o app já traz as cargas do último treino daquela vari
 2. **Contagem dos últimos 5 segundos.**
    - Pronto quando: com o app aberto, ouço 5 bipes e o sinal final ao fim dos 45 s.
    - Também registro aqui o que acontece com a tela apagada.
+   - Também corrige o botão "Parar" do cronômetro, que aparece mesmo com o cronômetro parado (bug que veio do artefato).
 3. **Treino em andamento que não some.**
    - O que é: os campos de carga nos exercícios principais, o salvamento a cada toque, o botão Descartar e o aviso de treino de outro dia.
    - Pronto quando: marco 3 exercícios, digito 2 cargas, fecho o app, reabro e está tudo lá. Reabrindo no dia seguinte, o app pergunta o que fazer.
