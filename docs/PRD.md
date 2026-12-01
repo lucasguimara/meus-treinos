@@ -1,6 +1,6 @@
 # Meus treinos — web app v1
 
-> Cópia do PRD mantido no Notion (status: Construindo; fatia 1 concluída; fatia 2 concluída; fatia 3 implementada, falta validar no iPhone; fatia 4 implantada, falta validar no iPhone). O Notion é a fonte da verdade; atualize esta cópia quando o PRD mudar.
+> Cópia do PRD mantido no Notion (status: Construindo; fatia 1 concluída; fatia 2 concluída; fatia 3 concluída; fatia 4 concluída; fatia 5 implementada, falta reimplantar o script e validar no iPhone). O Notion é a fonte da verdade; atualize esta cópia quando o PRD mudar.
 
 ## Problema
 

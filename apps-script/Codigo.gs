@@ -1,4 +1,5 @@
 /* Recebe os treinos finalizados no app "Meus treinos" e grava uma linha por exercício na aba Cargas.
+   Também devolve a última carga de cada exercício em cada variação, para o app preencher os campos.
 
    Onde fica: na planilha "Meus Treinos - Database", em Extensões → Apps Script (o script fica preso
    a essa planilha). Implantação: Implantar → Nova implantação → tipo "App da Web", executar como
@@ -10,11 +11,32 @@
    O app envia (POST, corpo em JSON):
      {id: "2026-12-01-b-xxxx", d: "2026-12-01", k: "b", linhas: [{cod: "b-banco-abdutor", ex: "Banco abdutor", kg: 50}]}
    e recebe {ok: true, linhas: N} ou {ok: false, erro: "..."}.
-   Se o mesmo id chegar de novo (reenvio depois de falha de rede), nada é gravado e a resposta é ok. */
+   Se o mesmo id chegar de novo (reenvio depois de falha de rede), nada é gravado e a resposta é ok.
+
+   O app lê (GET) e recebe a última carga por variação + código, pela data do treino:
+     {ok: true, ultimas: {b: {"b-banco-abdutor": {kg: 50, d: "2026-12-01"}}, d: {...}}}
+   Corrigir uma carga direto na planilha muda o que o app mostra. */
 
 const ABA = 'Cargas';
 const CABECALHO = ['Data', 'Variação', 'Código', 'Exercício', 'Carga (kg)', 'ID do envio', 'Recebido em'];
 const COL_ID = 6;
+
+function doGet() {
+  const aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ABA);
+  const ultimas = {}, quando = {};
+  if (aba && aba.getLastRow() > 1) {
+    const fuso = Session.getScriptTimeZone();
+    aba.getRange(2, 1, aba.getLastRow() - 1, 5).getValues().forEach(([data, variacao, cod, , kg]) => {
+      const k = String(variacao).trim().toLowerCase(), c = String(cod).trim();
+      if (!/^[abcd]$/.test(k) || !c || kg === '' || !Number.isFinite(Number(kg)) || !(data instanceof Date)) return;
+      const t = data.getTime(), chave = k + '|' + c;
+      if (quando[chave] > t) return; // na mesma data, vale a linha mais abaixo
+      quando[chave] = t;
+      (ultimas[k] = ultimas[k] || {})[c] = { kg: Number(kg), d: Utilities.formatDate(data, fuso, 'yyyy-MM-dd') };
+    });
+  }
+  return resposta({ ok: true, ultimas: ultimas });
+}
 
 function doPost(e) {
   const trava = LockService.getScriptLock(); // evita dois envios gravando ao mesmo tempo

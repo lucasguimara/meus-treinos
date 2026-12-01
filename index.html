@@ -188,8 +188,10 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v)
   del(k){try{localStorage.removeItem(k)}catch(e){}}};
 /* Treino em andamento (um só por vez), salvo a cada toque:
    treino-atual = {k: variação, d: data do primeiro toque (AAAA-MM-DD), feito: [índices], cargas: {código: "12,5"}}
-   treino-pendentes = treinos finalizados à espera de envio para a planilha: [{id, d, k, linhas: [{cod, ex, kg}]}]. */
-const AT='treino-atual',PEND='treino-pendentes';
+     (código com "" = campo apagado de propósito; código ausente = campo não mexido, vale a última carga)
+   treino-pendentes = treinos finalizados à espera de envio para a planilha: [{id, d, k, linhas: [{cod, ex, kg}]}]
+   treino-ultimas = cópia da última carga por variação e código: {b: {"b-banco-abdutor": {kg: 50, d}}}. */
+const AT='treino-atual',PEND='treino-pendentes',ULT='treino-ultimas';
 /* Endereço do Apps Script da planilha (implantado como App da Web; ver apps-script/Codigo.gs).
    Vazio = os treinos ficam na fila do aparelho até ele ser preenchido. */
 const PLANILHA_URL='https://script.google.com/macros/s/AKfycbwR3yDERO2PBAvkZQOh7Wcf0cbHr7neYAH9Y78y2G4eHp2cS35-nBht4GCVQXnSXbcu/exec';
@@ -201,6 +203,12 @@ const setAt=a=>a?store.set(AT,a):store.del(AT);
 const atualDe=k=>{const a=getAt();return a&&a.k===k?a:null};
 const novo=()=>({k:cur,d:hoje(),feito:[],cargas:{}});
 const kg=s=>parseFloat(String(s).replace(',','.'));
+/* Valor de um campo de carga: o digitado neste treino ou, se o campo não foi mexido, a última carga da variação */
+function valorCarga(k,cod,a){
+  if(a&&cod in a.cargas)return a.cargas[cod];
+  const u=(store.get(ULT,{})[k]||{})[cod];return u?String(u.kg).replace('.',','):'';
+}
+function juntaUltimas(u,t){const v=u[t.k]=u[t.k]||{};t.linhas.forEach(l=>v[l.cod]={kg:l.kg,d:t.d})}
 let cur=null;
 const fromHash=()=>{const m=location.hash.match(/^#treino-([abcd])$/);return m?m[1]:null};
 
@@ -210,7 +218,7 @@ $('tabs').innerHTML=keys.map(k=>
 function render(k){
   cur=k;store.set('treino-ultimo',k);
   keys.forEach(x=>$('tab-'+x).setAttribute('aria-selected',x===k));
-  const w=T[k],a=atualDe(k),feito=a?a.feito:[],cargas=a?a.cargas:{};
+  const w=T[k],a=atualDe(k),feito=a?a.feito:[];
   $('title').textContent='Treino '+k.toUpperCase()+' · '+w.t;
   let html='',sec='',n=0;
   w.x.forEach((e,i)=>{
@@ -224,7 +232,7 @@ function render(k){
         <span class="chip main">${main}</span>${rest?`<span class="chip">descanso ${rest}</span>`:''}<span class="chip">${eq}</span>
       </span></span><span class="chk" aria-hidden="true"></span></button>`;
     if(cod)html+=`<label class="load">Carga <input type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done"
-      data-c="${cod}" value="${cargas[cod]||''}" placeholder="—" aria-label="Carga de ${name}, em kg"> kg</label>`;
+      data-c="${cod}" value="${valorCarga(k,cod,a)}" placeholder="—" aria-label="Carga de ${name}, em kg"> kg</label>`;
     html+='</div>';
     if(hold)html+=`<button type="button" class="btn plank" data-hold="${hold}">Cronometrar ${hold} s de ${name.toLowerCase()}</button>`;
   });
@@ -268,10 +276,10 @@ function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTim
    Sem carga nenhuma, só encerra o treino. O id evita linhas duplicadas se um envio for repetido. */
 function finalizar(){
   const a=getAt();if(!a)return;
-  const linhas=T[a.k].x.filter(e=>e[6]&&a.cargas[e[6]]&&!isNaN(kg(a.cargas[e[6]])))
-    .map(e=>({cod:e[6],ex:e[1],kg:kg(a.cargas[e[6]])}));
+  const linhas=T[a.k].x.filter(e=>e[6]).map(e=>({cod:e[6],ex:e[1],kg:kg(valorCarga(a.k,e[6],a))})).filter(l=>!isNaN(l.kg));
   const A=a.k.toUpperCase(),n=linhas.length,id=novoId(a);
-  if(n){const p=store.get(PEND,[]);p.push({id,d:a.d,k:a.k,linhas});store.set(PEND,p)}
+  if(n){const t={id,d:a.d,k:a.k,linhas},p=store.get(PEND,[]),u=store.get(ULT,{});
+    p.push(t);store.set(PEND,p);juntaUltimas(u,t);store.set(ULT,u)}
   setAt(null);render(cur);
   if(!n){toast(`Treino ${A} finalizado.`);return}
   toast(`Treino ${A} finalizado. Enviando para a planilha…`);
@@ -286,7 +294,7 @@ const novoId=t=>t.d+'-'+t.k+'-'+Date.now().toString(36)+Math.random().toString(3
 let enviando=false,erroEnvio=false;
 async function enviar(){
   if(enviando||!PLANILHA_URL||!store.get(PEND,[]).length)return;
-  enviando=true;chrome();
+  enviando=true;chrome();let enviou=false;
   try{
     for(;;){
       const fila=store.get(PEND,[]),t=fila[0];if(!t)break;
@@ -298,9 +306,28 @@ async function enviar(){
         r=await (await fetch(PLANILHA_URL,{method:'POST',body:JSON.stringify(t),signal:ctl.signal})).json();
       }catch(e){break}finally{clearTimeout(lim)}
       erroEnvio=!r||!r.ok;if(erroEnvio)break;
-      store.set(PEND,store.get(PEND,[]).filter(x=>x.id!==t.id));
+      store.set(PEND,store.get(PEND,[]).filter(x=>x.id!==t.id));enviou=true;
     }
   }finally{enviando=false;chrome()}
+  if(enviou)buscar(true);
+}
+/* Últimas cargas: busca na planilha (no máximo a cada 5 min, ou na hora depois de um envio) e guarda
+   a cópia no aparelho. Treinos ainda na fila são mais novos que a planilha, então valem por cima. */
+let buscando=false,ultBusca=0;
+async function buscar(forca){
+  if(!PLANILHA_URL||buscando||(!forca&&Date.now()-ultBusca<300000))return;
+  buscando=true;
+  const ctl=new AbortController(),lim=setTimeout(()=>ctl.abort(),15000);
+  try{
+    const r=await (await fetch(PLANILHA_URL,{signal:ctl.signal})).json();
+    if(!r||!r.ok||!r.ultimas)return;
+    const u=r.ultimas;store.get(PEND,[]).forEach(t=>juntaUltimas(u,t));
+    store.set(ULT,u);ultBusca=Date.now();
+    // atualiza os campos na tela que não foram mexidos neste treino (e não estão sendo editados)
+    const a=atualDe(cur);
+    $('body').querySelectorAll('.load input').forEach(inp=>{
+      if(inp!==document.activeElement&&!(a&&inp.dataset.c in a.cargas))inp.value=valorCarga(cur,inp.dataset.c,a)});
+  }catch(e){}finally{clearTimeout(lim);buscando=false}
 }
 async function descartar(){
   const a=getAt();if(!a)return true;
@@ -366,7 +393,7 @@ tGo.addEventListener('click',()=>{
   else startTimer(45,'Descanso','entre séries');
 });
 tStop.addEventListener('click',resetTimer);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(tTick)tick();checaDia();enviar()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(tTick)tick();checaDia();enviar();buscar()});
 addEventListener('online',enviar);
 setInterval(enviar,30000);
 
@@ -395,7 +422,7 @@ $('body').addEventListener('input',ev=>{
   if(v!==inp.value)inp.value=v;
   let a=atualDe(cur);const nw=!a;
   if(!a){if(getAt())return;a=novo()}
-  if(v)a.cargas[inp.dataset.c]=v;else delete a.cargas[inp.dataset.c];
+  a.cargas[inp.dataset.c]=v; // "" fica guardado: apagar o campo de propósito = sem carga neste treino
   setAt(a);if(nw)chrome();
 });
 $('body').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.closest('.load input'))ev.target.blur()});
@@ -406,7 +433,7 @@ $('foot').addEventListener('click',ev=>{
 addEventListener('hashchange',()=>{const k=fromHash();if(k&&k!==cur)render(k)});
 render(fromHash()||store.get('treino-ultimo','a'));
 checaDia();
-enviar();
+enviar();buscar(true);
 /* PWA: instala o service worker (sw.js), que guarda o app para abrir sem internet */
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
