@@ -30,8 +30,11 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 header{background:var(--top);color:var(--topInk);position:sticky;top:0;z-index:5;padding:12px max(4vw,14px) 12px}
 .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:720px;margin:0 auto}
-.tab{font:800 28px/1 "Barlow Condensed",sans-serif;height:52px;border-radius:12px;border:2px solid #3a3d42;background:transparent;color:var(--topInk);cursor:pointer}
+.tab{font:800 28px/1 "Barlow Condensed",sans-serif;height:52px;border-radius:12px;border:2px solid #3a3d42;background:transparent;color:var(--topInk);cursor:pointer;position:relative}
 .tab[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+/* bolinha na aba do treino em andamento */
+.tab.on::after{content:"";position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px var(--top)}
+.tab.on[aria-selected=true]::after{background:#fff;box-shadow:none}
 .tab:focus-visible,.ex:focus-visible,.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 main{max-width:720px;margin:0 auto;padding:20px max(4vw,14px) 48px}
 .head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:6px}
@@ -41,25 +44,36 @@ h1{font:800 clamp(32px,9vw,46px)/1.02 "Barlow Condensed",sans-serif;margin:0;tex
 .prog b{display:block;font-size:30px;color:var(--ink)}
 .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-bottom:18px}
 .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.aviso{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:var(--card);border:2px solid var(--acc);border-radius:14px;padding:12px 14px;margin-bottom:8px;font-weight:600;line-height:1.3}
+.aviso span{flex:1 1 180px}
 h2{font:700 15px/1 Barlow,sans-serif;color:var(--mute);margin:22px 0 10px}
 .list{display:grid;gap:10px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px}
 .ex{display:grid;grid-template-columns:44px minmax(0,1fr) 30px;gap:12px;align-items:center;width:100%;text-align:left;
-  background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;font:inherit}
+  background:transparent;color:var(--ink);border:0;border-radius:14px;padding:14px;cursor:pointer;font:inherit}
 .n{font:800 30px/1 "Barlow Condensed",sans-serif;color:var(--acc);text-align:center}
 .name{font:700 21px/1.15 "Barlow Condensed",sans-serif;display:block}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chip{font-size:14px;font-weight:600;white-space:nowrap;padding:3px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
 .chip.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chk{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center}
-.ex.done{background:var(--done)}
-.ex.done .name{text-decoration:line-through;color:var(--mute)}
-.ex.done .chk{background:var(--acc);border-color:var(--acc)}
-.ex.done .chk::after{content:"";width:9px;height:15px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.item.done{background:var(--done)}
+.item.done .name{text-decoration:line-through;color:var(--mute)}
+.item.done .chk{background:var(--acc);border-color:var(--acc)}
+.item.done .chk::after{content:"";width:9px;height:15px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+/* campo de carga: alinhado com o nome do exercício (14 de margem + 44 do número + 12 de espaço) */
+.load{display:flex;align-items:center;gap:8px;padding:0 14px 14px 70px;color:var(--mute);font-size:15px;font-weight:600}
+.load input{width:100px;height:48px;padding:0 8px;font:700 26px/1 "Barlow Condensed",sans-serif;text-align:center;
+  border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.load input:focus{outline:3px solid var(--acc);outline-offset:1px;border-color:transparent}
+.load input::placeholder{color:var(--mute);font-weight:600}
 .foot{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
-.btn{min-height:46px;padding:0 18px;border-radius:12px;font:600 16px Barlow,sans-serif;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
+.btn{min-height:46px;padding:0 18px;border-radius:12px;font:600 16px Barlow,sans-serif;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}
 .btn.pri{background:var(--acc);color:var(--accInk);border:0}
 .btn.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.foot .btn{min-height:54px;flex:1 1 160px;font-size:17px}
 .note{color:var(--mute);font-size:13px;margin-top:14px}
+.note.pend{color:var(--ink);font-weight:600}
 main{padding-bottom:130px}
 .timer{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--top);color:var(--topInk);
   padding:12px max(4vw,14px) max(12px,env(safe-area-inset-bottom))}
@@ -74,6 +88,15 @@ main{padding-bottom:130px}
 .timer.end{background:var(--acc)}
 .timer.end .tclock,.timer.end .tlabel,.timer.end .tlabel b{color:#fff}
 .plank{margin-top:-2px;width:100%;justify-content:center;border:2px dashed var(--acc);background:transparent;color:var(--ink)}
+/* janela de pergunta (finalizar/descartar) */
+dialog{border:0;border-radius:18px;padding:22px 20px 20px;width:min(420px,92vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+dialog h3{font:800 28px/1.05 "Barlow Condensed",sans-serif;margin:0 0 8px}
+dialog p{margin:0 0 18px;color:var(--mute)}
+dialog .acts{display:grid;gap:10px}
+dialog .btn{min-height:54px;font-size:17px}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;width:max-content;max-width:92vw;
+  background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 </head>
@@ -86,11 +109,11 @@ main{padding-bottom:130px}
   </div>
   <p class="meta">Hipertrofia · Fase 3 · 23/11/2026 a 22/01/2027</p>
   <div class="bar"><i id="bar"></i></div>
+  <div class="aviso" id="aviso" hidden></div>
   <div id="body"></div>
-  <div class="foot">
-    <button class="btn sec" id="reset" type="button">Zerar marcações</button>
-  </div>
-  <p class="note">Toque num exercício para marcar como feito. As marcações ficam só neste aparelho e zeram sozinhas no dia seguinte.</p>
+  <div class="foot" id="foot"></div>
+  <p class="note pend" id="pend" hidden></p>
+  <p class="note">Toque num exercício para marcar como feito. Marcações e cargas ficam salvas neste aparelho até você finalizar ou descartar o treino.</p>
 </main>
 <div class="timer" id="timer" aria-live="polite">
   <div class="in">
@@ -101,105 +124,182 @@ main{padding-bottom:130px}
     <button class="btn pri" id="tgo" type="button">Iniciar 45 s</button>
   </div>
 </div>
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
 <script>
 {
 const P='Preparação',M='Principal',C='Condicionamento';
+/* Cada exercício: [seção, nome, séries, reps, descanso, equipamento, código?, segundosDeIsometria?]
+   O código só existe nos exercícios principais (os que têm campo de carga). Ele identifica o exercício
+   no histórico: se o nome mudar, mantenha o código. */
 const T={
  a:{t:'Costas, ombros e bíceps',x:[
   [P,'Mobilidade de ombro com elástico','2–3','8–12','45 s','Elástico'],
   [P,'Manguito com elástico','2–3','8–12','45 s','Elástico'],
-  [M,'Pulley frente neutra fechada','2–3','8–12','45 s','Máquina'],
-  [M,'Pulldown no cross','2–3','8–12','45 s','Corda'],
-  [M,'Remada curvada (base assimétrica) neutra unilateral','2–3','8–12','45 s','Máquina'],
-  [M,'Face pull bilateral','2–3','8–12','45 s','Cross over'],
-  [M,'Elevação lateral unilateral','2–3','8–12','45 s','Halter'],
-  [M,'Rosca direta cross over bilateral','2–3','8–12','45 s','Barra reta'],
-  [M,'Rosca martelo alternada','2–3','8–12','45 s','Halter'],
-  [M,'Prancha abdominal','2–3','60 s','45 s','Fitball',60],
+  [M,'Pulley frente neutra fechada','2–3','8–12','45 s','Máquina','a-pulley-frente'],
+  [M,'Pulldown no cross','2–3','8–12','45 s','Corda','a-pulldown-cross'],
+  [M,'Remada curvada (base assimétrica) neutra unilateral','2–3','8–12','45 s','Máquina','a-remada-curvada'],
+  [M,'Face pull bilateral','2–3','8–12','45 s','Cross over','a-face-pull'],
+  [M,'Elevação lateral unilateral','2–3','8–12','45 s','Halter','a-elevacao-lateral'],
+  [M,'Rosca direta cross over bilateral','2–3','8–12','45 s','Barra reta','a-rosca-direta'],
+  [M,'Rosca martelo alternada','2–3','8–12','45 s','Halter','a-rosca-martelo'],
+  [M,'Prancha abdominal','2–3','60 s','45 s','Fitball','a-prancha',60],
   [C,'Caminhada na esteira','','15–20 min','','Esteira']]},
  b:{t:'Posterior, glúteos e core',x:[
   [P,'Mobilidade flexores de quadril com step','2–3','8–12','45 s','Colchonete'],
   [P,'Mobilidade de quadril borboleta','2–3','8–12','45 s','Colchonete'],
-  [M,'Agachamento sumô','3–4','8–12','45 s','Máquina'],
-  [M,'Banco flexor','2–3','8–12','45 s','Máquina'],
-  [M,'Flexão de joelhos no slide','2–3','10–15','45 s','Slide'],
-  [M,'Banco abdutor','2–3','8–12','45 s','Máquina'],
-  [M,'Abdutor máquina articulado Strength','2–3','8–12','45 s','Máquina'],
-  [M,'Elevação de quadril na máquina','2–3','8–12','45 s','Máquina'],
-  [M,'Elevação pélvica + flexão de joelhos na bola','2–3','12–15','45 s','Fitball'],
-  [M,'Anti-rotação de tronco com resistência','2–3','15–20','45 s','Cross over'],
+  [M,'Agachamento sumô','3–4','8–12','45 s','Máquina','b-agachamento-sumo'],
+  [M,'Banco flexor','2–3','8–12','45 s','Máquina','b-banco-flexor'],
+  [M,'Flexão de joelhos no slide','2–3','10–15','45 s','Slide','b-flexao-joelhos-slide'],
+  [M,'Banco abdutor','2–3','8–12','45 s','Máquina','b-banco-abdutor'],
+  [M,'Abdutor máquina articulado Strength','2–3','8–12','45 s','Máquina','b-abdutor-articulado'],
+  [M,'Elevação de quadril na máquina','2–3','8–12','45 s','Máquina','b-elevacao-quadril'],
+  [M,'Elevação pélvica + flexão de joelhos na bola','2–3','12–15','45 s','Fitball','b-elevacao-pelvica-bola'],
+  [M,'Anti-rotação de tronco com resistência','2–3','15–20','45 s','Cross over','b-anti-rotacao'],
   [C,'Caminhada na esteira','','15–20 min','','Esteira']]},
  c:{t:'Peito, ombros e tríceps',x:[
   [P,'Rotação torácica 5 apoios solo','2–3','6–10','45 s','Colchonete'],
   [P,'Manguito com elástico','2–3','6–10','45 s','Elástico'],
-  [M,'Supino reto bilateral','3–4','8–12','45 s','Halter'],
-  [M,'Supino declinado articulado Strength','2–3','8–12','45 s','Máquina'],
-  [M,'Flexão de braços','2–3','8–12','45 s','Colchonete'],
-  [M,'Crucifixo articulado Strength','2–3','8–12','45 s','Máquina'],
-  [M,'Desenvolvimento pronado','2–3','8–12','45 s','Máquina'],
-  [M,'Elevação frontal unilateral','2–3','8–12','45 s','Halter'],
-  [M,'Tríceps francês bilateral','2–3','8–12','45 s','Halter'],
-  [M,'Abdominal remador','2–3','12–15','45 s','Colchonete'],
+  [M,'Supino reto bilateral','3–4','8–12','45 s','Halter','c-supino-reto'],
+  [M,'Supino declinado articulado Strength','2–3','8–12','45 s','Máquina','c-supino-declinado'],
+  [M,'Flexão de braços','2–3','8–12','45 s','Colchonete','c-flexao-bracos'],
+  [M,'Crucifixo articulado Strength','2–3','8–12','45 s','Máquina','c-crucifixo'],
+  [M,'Desenvolvimento pronado','2–3','8–12','45 s','Máquina','c-desenvolvimento'],
+  [M,'Elevação frontal unilateral','2–3','8–12','45 s','Halter','c-elevacao-frontal'],
+  [M,'Tríceps francês bilateral','2–3','8–12','45 s','Halter','c-triceps-frances'],
+  [M,'Abdominal remador','2–3','12–15','45 s','Colchonete','c-abdominal-remador'],
   [C,'Caminhada na esteira','','15–20 min','','Esteira']]},
  d:{t:'Quadríceps, adutores e panturrilha',x:[
   [P,'Mobilidade de tornozelo apoiado na parede','2–3','6–10','45 s','Sem ferramenta'],
   [P,'Mobilidade lateral de quadril','2–3','6–10','45 s','Colchonete'],
-  [M,'Agachamento máquina','3–4','8–12','45 s','Máquina'],
-  [M,'Afundo avanço alternado','2–3','8–12','45 s','Halter'],
-  [M,'Leg press 45°','2–3','8–12','45 s','Máquina'],
-  [M,'Banco extensor unilateral articulado Strength','2–3','8–12','45 s','Máquina'],
-  [M,'Banco adutor','2–3','8–12','45 s','Máquina'],
-  [M,'Panturrilha unilateral na máquina ou leg press','2–3','8–12','45 s','Máquina'],
-  [M,'Abdominal oblíquo pedalando','2–3','12–15','45 s','Colchonete'],
+  [M,'Agachamento máquina','3–4','8–12','45 s','Máquina','d-agachamento-maquina'],
+  [M,'Afundo avanço alternado','2–3','8–12','45 s','Halter','d-afundo'],
+  [M,'Leg press 45°','2–3','8–12','45 s','Máquina','d-leg-press'],
+  [M,'Banco extensor unilateral articulado Strength','2–3','8–12','45 s','Máquina','d-banco-extensor'],
+  [M,'Banco adutor','2–3','8–12','45 s','Máquina','d-banco-adutor'],
+  [M,'Panturrilha unilateral na máquina ou leg press','2–3','8–12','45 s','Máquina','d-panturrilha'],
+  [M,'Abdominal oblíquo pedalando','2–3','12–15','45 s','Colchonete','d-abdominal-obliquo'],
   [C,'Caminhada na esteira','','15–20 min','','Esteira']]}
 };
 const keys=['a','b','c','d'];
-const today=new Date().toLocaleDateString('sv');
+const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
-  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
+  del(k){try{localStorage.removeItem(k)}catch(e){}}};
+/* Treino em andamento (um só por vez), salvo a cada toque:
+   treino-atual = {k: variação, d: data do primeiro toque (AAAA-MM-DD), feito: [índices], cargas: {código: "12,5"}}
+   treino-pendentes = treinos finalizados à espera de envio para a planilha (o envio chega na fatia 4). */
+const AT='treino-atual',PEND='treino-pendentes';
+keys.forEach(k=>store.del('treino-feito-'+k)); // formato antigo (marcações por dia), não é mais usado
+const hoje=()=>new Date().toLocaleDateString('sv');
+const dataBR=d=>d.split('-').reverse().slice(0,2).join('/');
+const getAt=()=>store.get(AT,null);
+const setAt=a=>a?store.set(AT,a):store.del(AT);
+const atualDe=k=>{const a=getAt();return a&&a.k===k?a:null};
+const novo=()=>({k:cur,d:hoje(),feito:[],cargas:{}});
+const kg=s=>parseFloat(String(s).replace(',','.'));
 let cur=null;
-const doneKey=k=>'treino-feito-'+k;
-const getDone=k=>{const s=store.get(doneKey(k),null);return s&&s.d===today?s.i:[]};
-const setDone=(k,i)=>store.set(doneKey(k),{d:today,i});
 const fromHash=()=>{const m=location.hash.match(/^#treino-([abcd])$/);return m?m[1]:null};
 
-document.getElementById('tabs').innerHTML=keys.map(k=>
+$('tabs').innerHTML=keys.map(k=>
  `<button class="tab" role="tab" id="tab-${k}" data-k="${k}" aria-selected="false">${k.toUpperCase()}</button>`).join('');
 
 function render(k){
   cur=k;store.set('treino-ultimo',k);
-  keys.forEach(x=>document.getElementById('tab-'+x).setAttribute('aria-selected',x===k));
-  const w=T[k],done=getDone(k);
-  document.getElementById('title').textContent='Treino '+k.toUpperCase()+' · '+w.t;
+  keys.forEach(x=>$('tab-'+x).setAttribute('aria-selected',x===k));
+  const w=T[k],a=atualDe(k),feito=a?a.feito:[],cargas=a?a.cargas:{};
+  $('title').textContent='Treino '+k.toUpperCase()+' · '+w.t;
   let html='',sec='',n=0;
   w.x.forEach((e,i)=>{
-    const [s,name,sets,reps,rest,eq]=e;
+    const [s,name,sets,reps,rest,eq,cod,hold]=e,on=feito.includes(i);
     if(s!==sec){if(sec)html+='</div>';html+=`<h2>${s}</h2><div class="list">`;sec=s}
     if(s===M)n++;
     const main=sets?`${sets} × ${reps}`:reps;
-    html+=`<button type="button" class="ex${done.includes(i)?' done':''}" data-i="${i}" aria-pressed="${done.includes(i)}">
+    html+=`<div class="item${on?' done':''}"><button type="button" class="ex" data-i="${i}" aria-pressed="${on}">
       <span class="n">${s===M?n:'·'}</span>
       <span><span class="name">${name}</span><span class="chips">
         <span class="chip main">${main}</span>${rest?`<span class="chip">descanso ${rest}</span>`:''}<span class="chip">${eq}</span>
       </span></span><span class="chk" aria-hidden="true"></span></button>`;
-    if(e[6])html+=`<button type="button" class="btn plank" data-hold="${e[6]}">Cronometrar ${e[6]} s de ${name.toLowerCase()}</button>`;
+    if(cod)html+=`<label class="load">Carga <input type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done"
+      data-c="${cod}" value="${cargas[cod]||''}" placeholder="—" aria-label="Carga de ${name}, em kg"> kg</label>`;
+    html+='</div>';
+    if(hold)html+=`<button type="button" class="btn plank" data-hold="${hold}">Cronometrar ${hold} s de ${name.toLowerCase()}</button>`;
   });
   html+='</div>';
-  document.getElementById('body').innerHTML=html;
-  progress();
+  $('body').innerHTML=html;
+  chrome();
 }
-function progress(){
-  const tot=T[cur].x.length,d=getDone(cur).length;
-  document.getElementById('prog').innerHTML=`<b>${d}/${tot}</b>feitos`;
-  document.getElementById('bar').style.width=(d/tot*100)+'%';
+/* Tudo em volta da lista: progresso, bolinha na aba, aviso, botões Finalizar/Descartar e pendentes */
+function chrome(){
+  const a=getAt(),mine=a&&a.k===cur,tot=T[cur].x.length,d=mine?a.feito.length:0;
+  $('prog').innerHTML=`<b>${d}/${tot}</b>feitos`;
+  $('bar').style.width=(d/tot*100)+'%';
+  keys.forEach(x=>$('tab-'+x).classList.toggle('on',!!a&&a.k===x));
+  const av=$('aviso');av.hidden=!a||mine;
+  if(a&&!mine){const A=a.k.toUpperCase();
+    av.innerHTML=`<span>O treino ${A} está em andamento${a.d===hoje()?'':' desde '+dataBR(a.d)}.</span><button type="button" class="btn sec" data-ir="${a.k}">Ir para o treino ${A}</button>`}
+  $('foot').innerHTML=mine?`<button type="button" class="btn pri" id="fim">Finalizar treino</button><button type="button" class="btn sec" id="desc">Descartar treino</button>`:'';
+  const p=store.get(PEND,[]).length,pe=$('pend');pe.hidden=!p;
+  pe.textContent=p===1?'1 treino finalizado guardado neste aparelho, aguardando envio para a planilha.':p+' treinos finalizados guardados neste aparelho, aguardando envio para a planilha.';
 }
-document.getElementById('tabs').addEventListener('click',ev=>{
-  const b=ev.target.closest('.tab');if(!b)return;
-  history.replaceState(null,'','#treino-'+b.dataset.k);render(b.dataset.k);window.scrollTo(0,0);
-});
+function go(k){history.replaceState(null,'','#treino-'+k);render(k);window.scrollTo(0,0)}
+$('tabs').addEventListener('click',ev=>{const b=ev.target.closest('.tab');if(b)go(b.dataset.k)});
+$('aviso').addEventListener('click',ev=>{const b=ev.target.closest('[data-ir]');if(b)go(b.dataset.ir)});
+
+/* Perguntas: janela com botões grandes; resolve com o value do botão tocado */
+const dlg=$('dlg');
+dlg.addEventListener('cancel',ev=>ev.preventDefault()); // não fecha pelo Esc: precisa escolher
+function ask(title,text,btns){
+  return new Promise(res=>{
+    dlg.innerHTML=`<h3>${title}</h3><p>${text}</p><div class="acts">${btns.map(([v,label,cls])=>
+      `<button type="button" class="btn ${cls}" value="${v}">${label}</button>`).join('')}</div>`;
+    dlg.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;dlg.close();res(b.value)};
+    dlg.showModal();
+  });
+}
+let toastT=null;
+function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,4000)}
+
+/* Finalizar: por enquanto guarda as cargas preenchidas na fila de pendentes; a fatia 4 envia a fila para a planilha */
+function finalizar(){
+  const a=getAt();if(!a)return;
+  const linhas=T[a.k].x.filter(e=>e[6]&&a.cargas[e[6]]&&!isNaN(kg(a.cargas[e[6]])))
+    .map(e=>({cod:e[6],ex:e[1],kg:kg(a.cargas[e[6]])}));
+  if(linhas.length){const p=store.get(PEND,[]);p.push({d:a.d,k:a.k,linhas});store.set(PEND,p)}
+  setAt(null);render(cur);
+  const A=a.k.toUpperCase(),n=linhas.length;
+  toast(n?`Treino ${A} finalizado. ${n} ${n===1?'carga guardada':'cargas guardadas'}.`:`Treino ${A} finalizado.`);
+}
+async function descartar(){
+  const a=getAt();if(!a)return true;
+  const r=await ask(`Descartar o treino ${a.k.toUpperCase()}?`,'As marcações e as cargas deste treino serão apagadas. Não dá para desfazer.',
+    [['x','Descartar','pri'],['','Voltar','sec']]);
+  if(r!=='x')return false;
+  setAt(null);render(cur);toast('Treino descartado.');return true;
+}
+/* Antes de mexer numa aba que não é a do treino em andamento */
+async function liberar(){
+  const a=getAt();if(!a||a.k===cur)return true;
+  const A=a.k.toUpperCase(),B=cur.toUpperCase();
+  const r=await ask(`O treino ${A} está em andamento`,'Só dá para ter um treino aberto por vez.',
+    [['f',`Finalizar o ${A} e começar o ${B}`,'pri'],['g',`Ir para o treino ${A}`,'sec'],['','Voltar','sec']]);
+  if(r==='f'){finalizar();return true}
+  if(r==='g')go(a.k);
+  return false;
+}
+/* Treino de outro dia ainda aberto: pergunta antes de seguir */
+async function checaDia(){
+  const a=getAt();if(!a||a.d===hoje()||dlg.open)return;
+  for(;;){
+    const r=await ask(`Treino ${a.k.toUpperCase()} de ${dataBR(a.d)} ainda aberto`,'Finalize para guardar as cargas ou descarte antes de seguir.',
+      [['f','Finalizar treino','pri'],['x','Descartar treino','sec']]);
+    if(r==='f'){finalizar();return}
+    if(await descartar())return;
+  }
+}
+
 /* Cronômetro: conta pelo relógio, então segue certo mesmo se a tela apagar */
-const tEl=document.getElementById('timer'),tClock=document.getElementById('tclock'),tFill=document.getElementById('tfill'),
-  tLabel=document.getElementById('tlabel'),tGo=document.getElementById('tgo'),tStop=document.getElementById('tstop');
+const tEl=$('timer'),tClock=$('tclock'),tFill=$('tfill'),tLabel=$('tlabel'),tGo=$('tgo'),tStop=$('tstop');
 let tEnd=0,tDur=45,tTick=null,actx=null;
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 /* Som: um tom curto (contagem 5…1) ou um tom mais agudo e longo (fim). Sem vibração, por decisão do PRD. */
@@ -234,19 +334,44 @@ tGo.addEventListener('click',()=>{
   else startTimer(45,'Descanso','entre séries');
 });
 tStop.addEventListener('click',resetTimer);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tTick)tick()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(tTick)tick();checaDia()});
 
-document.getElementById('body').addEventListener('click',ev=>{
+/* Toque num exercício: marca/desmarca e salva na hora */
+$('body').addEventListener('click',async ev=>{
   const h=ev.target.closest('.plank');
   if(h){startTimer(+h.dataset.hold,'Prancha','segura firme');return}
   const b=ev.target.closest('.ex');if(!b)return;
-  const i=+b.dataset.i;let d=getDone(cur);
-  d=d.includes(i)?d.filter(x=>x!==i):d.concat(i);setDone(cur,d);
-  b.classList.toggle('done');b.setAttribute('aria-pressed',d.includes(i));progress();
+  const i=+b.dataset.i;
+  if(!(await liberar()))return;
+  const a=atualDe(cur)||novo(),on=!a.feito.includes(i);
+  a.feito=on?a.feito.concat(i):a.feito.filter(x=>x!==i);setAt(a);
+  const el=$('body').querySelector(`.ex[data-i="${i}"]`); // o cartão pode ter sido redesenhado durante a pergunta
+  el.closest('.item').classList.toggle('done',on);el.setAttribute('aria-pressed',on);chrome();
 });
-document.getElementById('reset').addEventListener('click',()=>{setDone(cur,[]);render(cur)});
+/* Carga: aceita só números com vírgula ou ponto (até 2 casas) e salva a cada dígito */
+$('body').addEventListener('focusin',async ev=>{
+  const inp=ev.target.closest('.load input');if(!inp)return;
+  const a=getAt();if(!a||a.k===cur)return;
+  const c=inp.dataset.c;inp.blur();
+  if(await liberar()){render(cur);$('body').querySelector(`[data-c="${c}"]`).focus()}
+});
+$('body').addEventListener('input',ev=>{
+  const inp=ev.target.closest('.load input');if(!inp)return;
+  const m=inp.value.replace(/[^\d.,]/g,'').match(/^(\d*)([.,]?)(\d*)/),v=m[1]+m[2]+m[3].slice(0,2);
+  if(v!==inp.value)inp.value=v;
+  let a=atualDe(cur);const nw=!a;
+  if(!a){if(getAt())return;a=novo()}
+  if(v)a.cargas[inp.dataset.c]=v;else delete a.cargas[inp.dataset.c];
+  setAt(a);if(nw)chrome();
+});
+$('body').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.closest('.load input'))ev.target.blur()});
+$('foot').addEventListener('click',ev=>{
+  if(ev.target.closest('#fim'))finalizar();
+  else if(ev.target.closest('#desc'))descartar();
+});
 addEventListener('hashchange',()=>{const k=fromHash();if(k&&k!==cur)render(k)});
 render(fromHash()||store.get('treino-ultimo','a'));
+checaDia();
 /* PWA: instala o service worker (sw.js), que guarda o app para abrir sem internet */
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
